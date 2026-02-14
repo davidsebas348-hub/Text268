@@ -29,6 +29,7 @@ local ESPs = _G.TALLMAN_DATA
 -- ======================
 -- FUNCIONES
 -- ======================
+
 local function getMainPart(model)
 	return model:FindFirstChild("HumanoidRootPart")
 		or model:FindFirstChildWhichIsA("BasePart")
@@ -86,18 +87,18 @@ local function removeESP(parentModel)
 end
 
 -- ======================
--- LOOP 1 SEGUNDO
+-- LOOP (ACTUALIZA CADA 1 SEGUNDO)
 -- ======================
+
 task.spawn(function()
 	while _G.TALLMAN_ESP do
-		task.wait(1)
 
 		local activeModels = {}
 
 		for _, obj in pairs(humFolder:GetDescendants()) do
 			if obj:IsA("Model") and obj.Name == "Man1" then
 				if obj.Parent and obj.Parent.Name:match("Tall_Man") then
-					activeModels[obj.Parent] = obj
+					activeModels[obj.Parent] = true
 					createESP(obj)
 				end
 			end
@@ -108,5 +109,7 @@ task.spawn(function()
 				removeESP(model)
 			end
 		end
+
+		task.wait(1) -- 🔥 actualización exacta cada 1 segundo
 	end
 end)
