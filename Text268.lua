@@ -1,5 +1,5 @@
 -- ======================
--- TALL MAN ESP (TOGGLE)
+-- TALL MAN ESP (TOGGLE 1 SEGUNDO)
 -- ======================
 
 if _G.TALLMAN_ESP then
@@ -23,12 +23,7 @@ _G.TALLMAN_ESP = true
 _G.TALLMAN_DATA = {}
 print("TALL MAN ESP: ON")
 
--- ======================
--- SERVICIOS
--- ======================
-local RunService = game:GetService("RunService")
 local humFolder = workspace:WaitForChild("Hum")
-
 local ESPs = _G.TALLMAN_DATA
 
 -- ======================
@@ -91,27 +86,27 @@ local function removeESP(parentModel)
 end
 
 -- ======================
--- LOOP
+-- LOOP 1 SEGUNDO
 -- ======================
-RunService.RenderStepped:Connect(function()
+task.spawn(function()
+	while _G.TALLMAN_ESP do
+		task.wait(1)
 
-	if not _G.TALLMAN_ESP then return end
+		local activeModels = {}
 
-	local activeModels = {}
+		for _, obj in pairs(humFolder:GetDescendants()) do
+			if obj:IsA("Model") and obj.Name == "Man1" then
+				if obj.Parent and obj.Parent.Name:match("Tall_Man") then
+					activeModels[obj.Parent] = obj
+					createESP(obj)
+				end
+			end
+		end
 
-	for _, obj in pairs(humFolder:GetDescendants()) do
-		if obj:IsA("Model") and obj.Name == "Man1" then
-			if obj.Parent and obj.Parent.Name:match("Tall_Man") then
-				activeModels[obj.Parent] = obj
-				createESP(obj)
+		for model,_ in pairs(ESPs) do
+			if not activeModels[model] then
+				removeESP(model)
 			end
 		end
 	end
-
-	for model,_ in pairs(ESPs) do
-		if not activeModels[model] then
-			removeESP(model)
-		end
-	end
-
 end)
